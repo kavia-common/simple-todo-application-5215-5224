@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import logo from './logo.svg';
 import './App.css';
+import { supabase } from './utils/supabase';
 
 // PUBLIC_INTERFACE
 function App() {
@@ -10,6 +11,26 @@ function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
   }, [theme]);
+
+  // Connectivity check (non-blocking)
+  useEffect(() => {
+    const check = async () => {
+      try {
+        const { error } = await supabase.from('todos').select('*').limit(1);
+        if (error) {
+          // eslint-disable-next-line no-console
+          console.warn('Supabase connectivity check warning:', error.message);
+        } else {
+          // eslint-disable-next-line no-console
+          console.log('Supabase connectivity check passed');
+        }
+      } catch (e) {
+        // eslint-disable-next-line no-console
+        console.warn('Supabase connectivity check failed:', e?.message || e);
+      }
+    };
+    check();
+  }, []);
 
   // PUBLIC_INTERFACE
   const toggleTheme = () => {
